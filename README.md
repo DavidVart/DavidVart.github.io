@@ -55,9 +55,20 @@ Then open http://localhost:8000.
 
 ## Publishing
 
-Not published yet. The plan is GitHub Pages: a public repository with Pages serving `docs/` from the main branch.
+The site is live at **https://davidvart.github.io/**, served by GitHub Pages from the `docs/` folder of the `main` branch of [DavidVart/DavidVart.github.io](https://github.com/DavidVart/DavidVart.github.io).
 
-Before publishing, set `SITE["url"]` in `build.py` to the public address (ending in `/`) and rebuild. Link previews on LinkedIn need absolute addresses, so without it a shared link shows no picture. After publishing, check a link in LinkedIn's Post Inspector, which also refreshes its cached preview.
+To update it:
+
+1. Rebuild: `python3 build.py`. Run `python3 tools/make_images.py` first if photos or strips changed.
+2. Commit, then push: `git push origin main`.
+3. Pages republishes in a minute or two.
+
+Commits use GitHub's no-reply address, set in this repository's git config, so your email isn't in the history.
+
+`SITE["url"]` in `build.py` holds the address. It makes the link previews, the canonical links, `sitemap.xml`, `robots.txt` and `404.html`.
+
+- **LinkedIn:** after changing a page's title, description or picture, paste its link into LinkedIn's Post Inspector, which refreshes the cached preview.
+- **Google:** adding the site in Google Search Console and submitting `https://davidvart.github.io/sitemap.xml` gets it indexed sooner.
 
 ## Design
 
