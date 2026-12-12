@@ -1,6 +1,6 @@
 # Portfolio
 
-David Vargas Timón's project site: hardware and software built by hand, on the way to brain-computer interfaces.
+David Vargas's project site: hardware and software built by hand, on the way to brain-computer interfaces.
 
 Plain HTML and CSS, put together by `build.py`, which uses only Python's standard library. The finished site goes into `docs/`, which GitHub Pages serves as it is: there's no build step online and nothing to install.
 

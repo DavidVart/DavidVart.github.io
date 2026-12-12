@@ -53,7 +53,7 @@ from string import Template
 HERE = Path(__file__).resolve().parent
 CONTENT, STATIC, OUT = HERE / "content", HERE / "static", HERE / "docs"
 SITE = {
-    "name": "David Vargas Timón",
+    "name": "David Vargas",
     "short": "David Vargas",
     "place": "Madrid",
     "description": "Small machines that sense and move, built at home to learn the hardware side of "
