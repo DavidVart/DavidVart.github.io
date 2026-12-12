@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A stick that stays upright</title>
+<meta name="description" content="My first sensor, first control loop and first printed part. An ESP32 reads a motion sensor and turns a servo so an arm keeps pointing up, however I tilt it.">
+<meta name="author" content="David Vargas Timón">
+<meta property="og:title" content="A stick that stays upright">
+<meta property="og:description" content="My first sensor, first control loop and first printed part. An ESP32 reads a motion sensor and turns a servo so an arm keeps pointing up, however I tilt it.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="David Vargas Timón">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://davidvart.github.io/projects/self-levelling-platform/">
+<meta property="og:url" content="https://davidvart.github.io/projects/self-levelling-platform/">
+<meta property="og:image" content="https://davidvart.github.io/img/og/self-levelling-platform.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Photos of A stick that stays upright">
+<meta name="theme-color" content="#ffffff">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400..700;1,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap">
+<link rel="stylesheet" href="../../css/style.css?v=d3d0a475">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<script defer src="../../js/site.js?v=9a11899f"></script>
+
+</head>
+<body class="page-project">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header wrap">
+  <a class="site-name" href="../../">David Vargas Timón</a>
+  <nav aria-label="Main"><a href="../../projects/" aria-current="page">Projects</a><a href="../../log/">Notes</a><a href="../../about/">About</a></nav>
+</header>
+<main id="main">
+<article class="project"><header class="page-head wrap"><p class="crumbs"><a href="../../projects/">Projects</a> <span aria-hidden="true">/</span> 01</p><h1>A stick that stays upright</h1><p class="lede">My first sensor, first control loop and first printed part. An ESP32 reads a motion sensor and turns a servo so an arm keeps pointing up, however I tilt it.</p><dl class="titleblock"><div class="cell"><dt>Project</dt><dd>01</dd></div><div class="cell"><dt>Built</dt><dd>2–8 Dec 2026</dd></div><div class="cell"><dt>Status</dt><dd>Done</dd></div><div class="cell wide"><dt>Made from</dt><dd>ESP32, MPU-6500 motion sensor, MF90 servo, one printed arm</dd></div><div class="cell num"><dt>stages, sensor to PID</dt><dd>3</dd></div><div class="cell num"><dt>restarts in one evening</dt><dd>17</dd></div><div class="cell num"><dt>prints to fit the arm</dt><dd>2</dd></div><div class="cell num odd"><dt>overshoot, once tuned</dt><dd>1%</dd></div><div class="cell wide" style="--fill:3"><dt>Tools</dt><dd>ESP32, IMU, PID control, build123d, 3D printing</dd></div></dl></header><div class="lead wrap reveal"><figure class="wide">
+  <img src="../../img/platform/cover.jpg" alt="A 3D-printed black arm with a small blue sensor board on it, attached to a servo and wired to a breadboard, with a screwdriver and spare printed parts nearby">
+  <figcaption>Where it started: a servo, a printed arm with a motion sensor on it, and an ESP32 on a breadboard.</figcaption>
+</figure></div><div class="doc wrap"><aside class="doc-rail" aria-label="On this page"><nav class="rail-inner"><p class="rail-title">On this page</p><ol class="toc"><li><a href="#where-it-all-started"><span class="toc-n">1</span>Where it all started</a></li><li><a href="#reading-the-tilt"><span class="toc-n">2</span>Reading the tilt</a></li><li><a href="#cancelling-it-and-everything-that-went-wrong"><span class="toc-n">3</span>Cancelling it, and everything that went wrong</a></li><li><a href="#closing-the-loop"><span class="toc-n">4</span>Closing the loop</a></li><li><a href="#my-first-printed-part"><span class="toc-n">5</span>My first printed part</a></li><li><a href="#tuning-it-with-data"><span class="toc-n">6</span>Tuning it with data</a></li><li><a href="#what-it-taught-me"><span class="toc-n">7</span>What it taught me</a></li></ol></nav></aside><div class="prose"><h2 id="where-it-all-started">Where it all started</h2>
+<p>My ESP32 kit arrived on 30 November. Before working through its lessons I wanted a project of my own, and the kit had a motion sensor and a servo in it. A drone's flight controller stays level by measuring its tilt and correcting it many times a second. I set out to do the same on one axis: a stick on a servo that stays upright while I turn the servo in my hand.</p>
+<p>I built it in three stages: read the tilt, cancel it, then close the loop.</p>
+
+<h2 id="reading-the-tilt">Reading the tilt</h2>
+<p>The sensor, an MPU-6500, has an accelerometer and a gyroscope. Neither is enough on its own. The accelerometer knows which way is down but is noisy, and every vibration shows up in it. The gyroscope is smooth but drifts, so small errors add up over time. A complementary filter combines them: trust the gyroscope from moment to moment, and let the accelerometer slowly pull the angle back to the truth.</p>
+
+<h2 id="cancelling-it-and-everything-that-went-wrong">Cancelling it, and everything that went wrong</h2>
+<p>Stage two turned the servo by minus the measured tilt: a handheld gimbal with no feedback. Getting it to hold took three lessons:</p>
+<ul>
+  <li><strong>The sensor vanished after an upload.</strong> The likely cause: the upload reset the board while it was reading the sensor, and the sensor was left holding the data line low. Now every sketch pulses the clock line nine times at startup, which makes the sensor let go.</li>
+  <li><strong>Quick turns were too fast for the gyroscope.</strong> Its default range tops out at 250° per second, slower than a flick of the wrist, so quick turns lagged and then sprang back. I raised it to 1000° per second.</li>
+  <li><strong>The board kept restarting: 17 times in one evening, 6 of them from low voltage.</strong> The servo was drawing its power from the same USB supply as the board, and every time it strained, the voltage dipped. Giving the servo its own supply stopped the restarts. Every project since has kept motor power separate from logic power.</li>
+</ul>
+
+<h2 id="closing-the-loop">Closing the loop</h2>
+<p>For stage three I moved the sensor onto the stick itself, so the board measures the stick instead of trusting the servo to have moved. A PID controller turns that error into servo commands.</p>
+<p>It didn't go smoothly. The sensor was taped on loosely and wobbled the whole time. The integral term wound up and flung the stick past its target whenever I let go of it. Then the servo started buzzing without moving: its plastic gears had stripped, probably from my hard pushes and from stalling against its end stop. I replaced it with a metal-gear MF90 and added stall protection to the code: if the servo sits at its limit for two seconds while the stick barely moves, the correction switches itself off.</p>
+
+<h2 id="my-first-printed-part">My first printed part</h2>
+<p>Tape wasn't going to hold a sensor steady, so I designed an arm in Python with build123d. It fits over the servo horn and carries the sensor board on two posts, with M3 screws into nuts. The first print didn't fit. The pocket for the horn came out 0.19 mm too tight at its tips, and I had drawn its outline wrong: the real horn's arms leave the hub much narrower than I'd drawn, then taper. I measured the horn again with calipers, redrew the pocket edge by edge, and the second print fitted.</p>
+<div class="duo">
+  <figure><img src="../../img/platform/servo-arm-top.png" alt="Render of the printed arm from above, with two posts for the sensor board" loading="lazy"><figcaption>The arm from above: two posts for the sensor board.</figcaption></figure>
+  <figure><img src="../../img/platform/servo-arm-bottom.png" alt="Render of the printed arm from below, showing the pocket for the servo horn" loading="lazy"><figcaption>From below: the pocket that grips the servo horn.</figcaption></figure>
+</div>
+<figure>
+  <img src="../../img/platform/stage3-setup.png" alt="Labelled drawing: the servo lies on its side at the edge of a desk, the printed arm points up from its horn, and the sensor board sits on the arm with its wires in a loose loop" loading="lazy">
+  <figcaption>The setup for tuning, drawn before building it. The servo lies on its side at the desk's edge, so the arm's short end can swing below the desk top.</figcaption>
+</figure>
+
+<h2 id="tuning-it-with-data">Tuning it with data</h2>
+<p>With the arm on, I stopped tuning by feel. A script on my Mac set a new target of 30°, recorded the angle over serial, and repeated that for each setting of the integral gain.</p>
+<p>My first guess, an integral gain of 10, overshot to 45°. More derivative gain looked like the obvious fix, so I tried that first. It cut the overshoot from 50% to 32% but set off a wobble of ±6° at about 4 Hz, because the arm only starts moving about 0.1 s after the servo is told to, so the derivative term acts on old news. That was my first real lesson about delay inside a control loop. Lowering the integral gain worked instead:</p>
+<figure class="chart">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="Chart: with integral gain 10 the arm overshoots to 45 degrees; with 7 to 37; with 5 it settles at 30 almost without overshoot; with 3 it creeps up slowly" font-family="Source Sans 3, system-ui, sans-serif" font-size="13">
+<title>The arm's angle after the target jumps to 30 degrees, for four integral gains</title>
+<line x1="52" x2="584" y1="271.4" y2="271.4" stroke="#5c5c5c" stroke-opacity="0.16"/>
+<text x="44" y="275.4" text-anchor="end" fill="#5c5c5c">0°</text>
+<line x1="52" x2="584" y1="194.1" y2="194.1" stroke="#5c5c5c" stroke-opacity="0.16"/>
+<text x="44" y="198.1" text-anchor="end" fill="#5c5c5c">15°</text>
+<line x1="52" x2="584" y1="116.8" y2="116.8" stroke="#5c5c5c" stroke-opacity="0.16"/>
+<text x="44" y="120.8" text-anchor="end" fill="#5c5c5c">30°</text>
+<line x1="52" x2="584" y1="39.5" y2="39.5" stroke="#5c5c5c" stroke-opacity="0.16"/>
+<text x="44" y="43.5" text-anchor="end" fill="#5c5c5c">45°</text>
+<text x="52.0" y="310" text-anchor="middle" fill="#5c5c5c">0.0 s</text>
+<text x="185.0" y="310" text-anchor="middle" fill="#5c5c5c">0.5 s</text>
+<text x="318.0" y="310" text-anchor="middle" fill="#5c5c5c">1.0 s</text>
+<text x="451.0" y="310" text-anchor="middle" fill="#5c5c5c">1.5 s</text>
+<text x="584.0" y="310" text-anchor="middle" fill="#5c5c5c">2.0 s</text>
+<path d="M52.0 271.4 L52.0 116.8 L584.0 116.8" fill="none" stroke="#c8341f" stroke-width="1.2" stroke-dasharray="4 4" stroke-opacity="0.9"/>
+<path d="M52.0 279.6 L62.9 280.1 L73.3 275.5 L83.9 268.3 L94.8 217.8 L105.2 163.2 L115.8 100.3 L126.5 49.3 L137.4 39.5 L147.8 61.1 L158.4 112.6 L169.0 146.7 L179.7 159.0 L190.6 135.3 L201.0 116.3 L211.6 102.3 L222.2 102.3 L232.9 109.0 L243.5 127.6 L254.4 133.8 L264.8 133.3 L275.4 114.7 L286.1 108.0 L297.0 102.3 L307.4 108.5 L318.0 107.0 L328.9 114.2 L339.5 114.2 L349.9 118.8 L360.8 118.3 L371.2 118.3 L382.1 117.8 L392.5 117.3 L403.4 117.3 L414.0 117.3 L424.4 116.8 L435.0 116.8 L445.9 116.3 L456.6 116.3 L467.0 115.7 L477.6 115.7 L488.2 115.2 L499.1 114.7 L509.8 114.7 L520.4 114.2 L531.1 113.7 L541.7 113.7 L552.3 113.2 L563.0 113.2 L573.4 113.2" fill="none" stroke="#2457c5" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M52.0 275.0 L62.6 275.0 L73.3 275.0 L83.9 275.0 L94.6 227.6 L105.2 163.7 L115.8 100.3 L126.5 79.1 L137.1 84.8 L147.8 123.5 L158.4 141.5 L169.0 145.6 L179.7 117.3 L190.3 108.0 L201.0 107.5 L211.6 121.4 L222.2 132.7 L232.9 131.2 L243.5 120.9 L254.2 111.1 L264.8 110.6 L275.4 112.6 L286.1 116.3 L296.7 116.3 L307.4 116.3 L318.0 116.3 L328.6 116.3 L339.3 115.7 L349.9 115.7 L360.6 115.7 L371.2 115.7 L381.8 115.7 L392.5 115.7 L403.1 115.7 L413.8 115.7 L424.4 115.7 L435.0 115.7 L445.7 115.2 L456.3 121.9 L467.0 121.9 L477.6 121.4 L488.2 121.4 L498.9 121.4 L509.5 121.4 L520.2 121.4 L530.8 121.4 L541.4 111.1 L552.1 103.9 L562.7 103.9 L573.4 105.4 L584.0 116.8" fill="none" stroke="#4f6db0" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M52.0 274.5 L62.6 274.5 L73.3 274.5 L83.9 231.7 L94.6 171.4 L105.2 129.7 L115.8 121.9 L126.5 128.1 L137.1 146.7 L147.8 147.2 L158.4 134.8 L169.0 124.5 L179.7 119.3 L190.3 119.3 L201.0 123.5 L211.6 125.0 L222.2 125.5 L232.9 123.5 L243.5 120.9 L254.2 120.9 L264.8 119.3 L275.4 119.9 L286.1 119.9 L296.7 119.9 L307.4 119.9 L318.0 120.4 L328.6 115.7 L339.3 115.7 L349.9 116.3 L360.6 116.3 L371.2 116.3 L381.8 116.8 L392.5 116.8 L403.1 116.8 L413.8 117.3 L424.4 117.3 L435.0 117.3 L445.7 117.3 L456.3 117.8 L467.0 117.8 L477.6 117.8 L488.2 117.8 L498.9 116.3 L509.5 116.8 L520.2 116.8 L530.8 116.8 L541.4 116.8 L552.1 117.3 L562.7 117.3 L573.4 117.3 L584.0 117.3" fill="none" stroke="#161616" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M52.0 269.8 L62.6 269.8 L73.3 269.8 L83.9 269.8 L94.6 216.8 L105.2 179.1 L115.8 159.0 L126.5 168.8 L137.1 186.9 L147.8 186.3 L158.4 179.6 L169.0 166.8 L179.7 159.0 L190.3 157.0 L201.0 156.5 L211.6 153.4 L222.2 151.8 L232.9 148.2 L243.5 147.7 L254.2 147.7 L264.8 143.6 L275.4 141.0 L286.1 139.4 L296.7 138.9 L307.4 137.9 L318.0 135.3 L328.6 132.7 L339.3 129.7 L349.9 125.0 L360.6 124.5 L371.2 124.5 L381.8 124.0 L392.5 123.5 L403.1 123.5 L413.8 123.0 L424.4 123.0 L435.0 122.4 L445.7 121.9 L456.3 121.4 L467.0 121.4 L477.6 120.9 L488.2 120.9 L498.9 120.4 L509.5 120.4 L520.2 119.9 L530.8 114.2 L541.4 113.7 L552.1 113.7 L562.7 113.2 L573.4 113.2 L584.0 113.2" fill="none" stroke="#767676" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="592" y="117.2" fill="#2457c5">i = 10</text>
+<text x="592" y="132.2" fill="#767676">i = 3</text>
+<text x="592" y="147.2" fill="#4f6db0">i = 7</text>
+<text x="592" y="162.2" fill="#161616">i = 5, kept</text>
+<text x="52" y="332" fill="#5c5c5c">time since the target jumped to 30°</text>
+</svg>
+  <figcaption>The arm's angle after the target jumps to 30°, for four integral gains. Recorded on 7 December.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Integral gain</th><th class="num">Peak</th><th>Behaviour</th></tr></thead>
+  <tbody>
+    <tr><td>10 (my first guess)</td><td class="num">45°</td><td>50% overshoot, then hunts around the target</td></tr>
+    <tr><td>7</td><td class="num">37°</td><td>24% overshoot</td></tr>
+    <tr class="good"><td>5 (kept)</td><td class="num">30°</td><td>About 1% overshoot, within 2° for good after 0.44 s</td></tr>
+    <tr><td>3</td><td class="num">31°</td><td>Slow: first within 2° only after 1.1 s</td></tr>
+  </tbody>
+</table>
+
+<div class="duo">
+  <figure><img src="../../img/platform/arm-upright.jpg" alt="Holding the servo in my hand, the printed arm with the sensor points straight up" loading="lazy"><figcaption>Held level: the arm points straight up.</figcaption></figure>
+  <figure><img src="../../img/platform/arm-tilted.jpg" alt="The servo turned in my hand, the arm still pointing up" loading="lazy"><figcaption>Servo turned in my hand: the arm still points up.</figcaption></figure>
+</div>
+
+<h2 id="what-it-taught-me">What it taught me</h2>
+<ul>
+  <li><strong>Motors and logic need separate power.</strong> Seventeen restarts in one evening made that impossible to forget.</li>
+  <li><strong>Measure, then tune.</strong> One recorded step response per setting beat an evening of guessing.</li>
+  <li><strong>Delay matters.</strong> A tenth of a second of servo delay was enough to make the derivative term fight me. The <a href="../../projects/pan-tilt-camera/">next project</a> had twice that delay, and it shaped the whole controller.</li>
+</ul>
+</div></div><nav class="project-nav wrap" aria-label="More projects"><span></span><a class="next" href="../../projects/pan-tilt-camera/"><span>Next · 02</span>A camera that follows a face</a></nav></article>
+</main>
+<footer class="site-footer wrap">
+  <div class="footer-name">
+    <p><a href="../../">David Vargas Timón</a></p>
+    <p>Madrid</p>
+  </div>
+  <div class="footer-links">
+    <p><a href="../../about/">About</a></p>
+    <p><a href="mailto:davidvartim@gmail.com">Email</a></p><p><a href="https://www.linkedin.com/in/david-vargas-timon/">LinkedIn</a></p><p><a href="https://github.com/DavidVart">GitHub</a></p>
+  </div>
+  <p class="colophon">This site is a few HTML files and a 586-line Python script, with no framework and no tracking. The text is set in Source Serif 4 and the labels in Source Sans 3, two typefaces Adobe designed to work together. The colours are my desk, black PLA and the red rail of a breadboard. Last built on 12 December 2026.</p>
+</footer>
+</body>
+</html>

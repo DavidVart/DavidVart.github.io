@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<meta name="author" content="$site_name">
+$og
+<meta name="theme-color" content="#ffffff">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400..700;1,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap">
+<link rel="stylesheet" href="$css">
+<link rel="icon" href="{root}img/favicon.svg" type="image/svg+xml">
+<script defer src="$js"></script>
+$scripts
+</head>
+<body class="$page_class">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header wrap">
+  <a class="site-name" href="{root}">$site_name</a>
+  <nav aria-label="Main">$nav</nav>
+</header>
+<main id="main">
+$body
+</main>
+<footer class="site-footer wrap">
+  <div class="footer-name">
+    <p><a href="{root}">$site_name</a></p>
+    <p>$place</p>
+  </div>
+  <div class="footer-links">
+    <p><a href="{root}about/">About</a></p>
+    $contact
+  </div>
+  <p class="colophon">This site is a few HTML files and a $lines-line Python script, with no framework and no tracking. The text is set in Source Serif 4 and the labels in Source Sans 3, two typefaces Adobe designed to work together. The colours are my desk, black PLA and the red rail of a breadboard. Last built on $built.</p>
+</footer>
+</body>
+</html>

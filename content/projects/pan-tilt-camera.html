@@ -1,0 +1,137 @@
+<!--
+title: A camera that follows a face
+short: Pan-tilt camera
+date: 2026-12-11
+number: 02
+period: 8–11 Dec 2026
+summary: A 3D-printed pan-tilt mount for a webcam, two servos on an ESP32, and a Python tracker that keeps a coloured object or a face in the middle of the picture, over USB or Wi-Fi.
+cover: img/pan-tilt/cover.jpg
+video: video/face-tracking-loop.mp4
+poster: video/face-tracking-loop.jpg
+frame: phone
+stats: 219 ms | from move to picture; 30 fps | tracking; 3 | print versions; 2 | links, USB and Wi-Fi
+tags: ESP32, Python, OpenCV, build123d, 3D printing, control
+parts: ESP32, 2 MF90 servos, Logitech C270 webcam, 5 V 3 A supply, 5 printed parts
+strip: img/pan-tilt/cad-front.png, img/pan-tilt/servo-into-tunnel.jpg, img/pan-tilt/cover.jpg, img/pan-tilt/assembled-angle.jpg
+start: 2026-12-08
+feature: img/pan-tilt/cover.jpg
+-->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
+<div class="duo">
+  <figure class="media">
+    <video data-autoplay muted loop playsinline controls preload="metadata" poster="{root}video/face-tracking.jpg" aria-label="The webcam following my face, seen on the Mac's screen, then the mount itself"><source src="{root}video/face-tracking.mp4" type="video/mp4"></video>
+    <span class="badge mono">1× real time</span>
+    <figcaption>How it ended: following my face while I film the Mac's screen. At the end the phone turns to the mount.</figcaption>
+  </figure>
+  <figure class="media">
+    <video data-autoplay muted loop playsinline controls preload="metadata" poster="{root}video/object-tracking.jpg" aria-label="The webcam following a card with a coloured sticker, seen on the Mac's screen, then the mount itself"><source src="{root}video/object-tracking.mp4" type="video/mp4"></video>
+    <span class="badge mono">1× real time</span>
+    <figcaption>Following a card with a coloured sticker on it. Same tracker, colour mode.</figcaption>
+  </figure>
+</div>
+
+<h2>What it does</h2>
+<p>The webcam sends its picture to my Mac. A Python program finds the target in each frame, a coloured object I click on or a face, and works out how far it is from the middle. It turns that into pan and tilt angles and sends them to an ESP32, which drives the two servos. The camera turns until the target is centred, then follows it as it moves.</p>
+<p>It took four days, in five stages: design and print the mount, power and wire the servos, let the Mac see, close the loop, then move the link to Wi-Fi.</p>
+
+<h2>Why I built it</h2>
+<p>I want to work on brain-computer interfaces, where software meets hardware. This project is the smallest version of that loop I could think of: sense something, decide what it means, act on it, and do it fast enough. It turned out to teach the same lesson a BCI would. The hardest part wasn't any one component. It was the delay between them.</p>
+
+<h2>Designing the mount</h2>
+<p>I measured the servos and the webcam with calipers, sixteen dimensions in all, and drew five parts in Python with build123d: a base for the pan servo, a bracket holding the tilt servo on its side, a hub on the tilt servo's horn, a cradle for the camera, and a bar that clamps it in. The design script checks itself: 97 point checks on the parts, and a sweep through the whole range of movement to make sure nothing collides. Drag the model to turn it.</p>
+
+<figure>
+  <div class="sheet">
+    <span class="sheet-label tl">Pan-tilt mount, 5 printed parts</span>
+    <model-viewer src="{root}models/pan-tilt.glb" alt="3D model of the five printed parts of the pan-tilt mount, assembled" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" shadow-intensity="0.8" exposure="1.3" environment-image="neutral" camera-orbit="35deg 70deg 105%" interaction-prompt="none"></model-viewer>
+    <span class="sheet-label br">Drag to turn</span>
+  </div>
+  <figcaption>The five printed parts as they sit when assembled, straight from the design script. Without the servos and camera, the tunnel and the cradle are easier to see.</figcaption>
+</figure>
+
+<div class="duo">
+  <figure><img src="{root}img/pan-tilt/cad-front.png" alt="Render of the mount from the front" loading="lazy"><figcaption>The render from the front.</figcaption></figure>
+  <figure><img src="{root}img/pan-tilt/cad-back.png" alt="Render of the mount from the back" loading="lazy"><figcaption>From the back.</figcaption></figure>
+</div>
+
+<p>It took three prints to get right:</p>
+<ul>
+  <li><strong>Version 1:</strong> neither servo fitted. Their cables leave the case near the bottom, and my snug pockets left no room for them. A model of the servo with its cable, slid into the parts in 1 mm steps, confirmed the clash.</li>
+  <li><strong>Version 2</strong> added a cable slot to each pocket. The first slot had square sides and left two overhanging shelves that the slicer flagged. Giving it 45° sides fixed that without supports.</li>
+  <li><strong>Version 3:</strong> with the clamp on, the camera still slid backwards. Its folded clip was floating above the tray and levering the camera off its seat whenever it dropped. The fix was a sloped rest under the clip's end and a ridge behind it.</li>
+</ul>
+
+<div class="duo">
+  <figure><img src="{root}img/pan-tilt/servo-into-tunnel.jpg" alt="A hand pushing a small MF90 servo into a slot in a black printed L-shaped bracket" loading="lazy"><figcaption>Test-fitting an MF90 servo in the printed bracket.</figcaption></figure>
+  <figure><img src="{root}img/pan-tilt/base-with-servo.jpg" alt="A black printed box with a servo seated in its top and the servo cable looped above it" loading="lazy"><figcaption>The pan servo seated in the base.</figcaption></figure>
+</div>
+<div class="duo">
+  <figure><img src="{root}img/pan-tilt/clip-from-behind.jpg" alt="The back of the webcam's folded clip sitting in the black printed cradle" loading="lazy"><figcaption>The camera's folded clip from behind. Version 3 gave it a slope to rest on and a ridge behind it.</figcaption></figure>
+  <figure><img src="{root}img/pan-tilt/assembled-side.jpg" alt="The assembled mount: a black box base, an L-shaped bracket with a servo at its top, and the webcam clamped in a cradle" loading="lazy"><figcaption>Version 3 assembled: pan servo in the base, tilt servo at the top of the bracket, camera clamped in its cradle.</figcaption></figure>
+</div>
+
+<h2>Power and wiring</h2>
+<p>A stalled servo of this size draws about 0.7 A. My first project, a <a href="{root}projects/self-levelling-platform/">self-levelling platform</a>, taught me what happens when servos share the board's USB power: the ESP32 kept restarting. So the servos here get their own 5 V, 3 A supply on a second breadboard, with its ground joined to the board's. Before plugging the servos in, I checked the supply with a multimeter: 5.205 V, the right way round.</p>
+
+<div class="duo">
+  <figure><img src="{root}img/pan-tilt/wiring.png" alt="Hole-by-hole breadboard wiring diagram" loading="lazy"><figcaption>The wiring, drawn hole by hole before building it.</figcaption></figure>
+  <figure><img src="{root}img/pan-tilt/breadboard-tags.jpg" alt="The ESP32 on a breadboard with jumper wires, and paper tags reading Yellow and Brown on two of them" loading="lazy"><figcaption>The real thing. The paper tags say which servo wire each jumper meets.</figcaption></figure>
+</div>
+
+<h2>First power-up: the horns weren't centred</h2>
+<p>A servo has its own idea of its middle. When I first switched the supply on, both servos jumped to their middle, and the camera ended up pointing left and well up. I had pushed the servo horns on without centring the servos first.</p>
+<p>I re-seated both horns while the servos held their middle position, so that 90° now means straight ahead on both axes. Then I measured the rest from the camera's own picture rather than by eye. A small script moved each servo 5° and checked which way the picture slid. That showed a bigger pan angle turns the camera to its left, and a bigger tilt angle tilts it down. Straight and level ended up at pan 90°, tilt 100°. Stepping each axis outwards found the limits: pan can use 10° to 170°, while tilting up, the cradle meets the beam at 35°, so tilt stays between 40° and 155°.</p>
+<p>The tests showed one more problem. The mount is light, and a fast pan move twisted the whole base on the desk instead of turning the camera. Tape fixed it.</p>
+<div class="duo">
+  <figure><img src="{root}img/pan-tilt/first-power-up-side.jpg" alt="The mount from the side, with the camera tilted steeply upward" loading="lazy"><figcaption>Before: "90 degrees" on both servos, and a camera staring at the ceiling.</figcaption></figure>
+  <figure><img src="{root}img/pan-tilt/taped-down.jpg" alt="The mount on a white desk with strips of black tape holding its base down" loading="lazy"><figcaption>After: horns re-seated, and the base taped down so a fast pan turns the camera, not the base.</figcaption></figure>
+</div>
+
+<h2>Closing the loop, and the delay</h2>
+<p>The first tracker followed a colour: click on the object, and it keeps every pixel of a similar hue, takes the biggest patch, and reports its distance from the centre. That runs at the camera's full 30 frames per second, in 1 to 3 ms per frame.</p>
+<p>Before letting it steer, I measured how the system answers a single move. I sent the servos 6° and timed the picture frame by frame.</p>
+<figure class="chart">
+  <img src="{root}img/pan-tilt/step-response.svg" alt="Chart: after a 6 degree move is sent, the picture stays still for about 0.22 seconds, then jumps to about 5 degrees" loading="lazy">
+  <figcaption>Four pan moves of 6°. For 0.22 s the picture doesn't change at all; then the move arrives almost at once.</figcaption>
+</figure>
+<p>For 219 ms, about 7 camera frames, nothing happens in the picture. The servo itself is fast, so most of that delay is the camera: a frame reaches the Mac well after it was taken. The camera also turns only 0.85° for each degree asked.</p>
+<p>The delay changed everything. My plan was to correct 30% of the offset each frame, a value I had picked assuming two or three frames of delay. With seven, the tracker keeps adding corrections for an offset that's already being dealt with. I simulated it before trying it:</p>
+<table>
+  <thead><tr><th>Correction per frame</th><th class="num">Overshoot</th><th class="num">Settles within 1.5° after</th></tr></thead>
+  <tbody>
+    <tr><td>30% (the plan)</td><td class="num">250%</td><td class="num">never: swings ±75°</td></tr>
+    <tr><td>10%</td><td class="num">14%</td><td class="num">1.1 s</td></tr>
+    <tr class="good"><td>8% (kept)</td><td class="num">4%</td><td class="num">0.7 s</td></tr>
+  </tbody>
+</table>
+<p>With 8% the camera followed a coloured object smoothly, if slowly.</p>
+
+<h2>Following faster: count the moves already sent</h2>
+<p>The slow follower doesn't know what it has already asked for. So I made it remember every move it sends. Each frame shows the camera where it was pointed about a quarter of a second earlier, so the target's real position is that old aim plus the offset seen in the picture. The tracker now aims straight there, without counting moves that are still on their way. Control engineers call this a Smith predictor; it dates from 1957.</p>
+<p>In simulation it settles a 15° jump in 0.5 to 0.7 s instead of 0.77 s, and it lags a head turning at 30° per second by 10° instead of 15°. A delay estimate that's too short is the risky side, so I set it a little long, at 0.26 s. Tested that way, the loop stays steady even if the real delay turns out to be 0.35 s.</p>
+{sim}
+
+<h2>Sticking to the target, then faces</h2>
+<p>Following "the biggest patch of the colour" had a flaw: whenever the object shrank for a moment, another patch could win, like my hand or something in the background, and the camera jumped to it. Now the tracker locks on. It follows the patch nearest where the target just was, of a similar size, and when nothing fits it holds still instead of chasing something else. After that it held the target almost every time.</p>
+<p>For faces I used the face detector that comes with OpenCV, a Haar cascade, which takes about 5 ms a frame. The same lock keeps it on one face when several are in view, and if mine is the only one, it picks me up again within 0.1 s after a quick move.</p>
+
+<h2>Over Wi-Fi</h2>
+<p>The last stage moved the link from the USB cable to Wi-Fi. The ESP32 joins my home network as <code>pantilt.local</code> and takes the same short commands as UDP packets. That's the right kind of message for steering: a newer move is worth more than a late old one.</p>
+<table>
+  <thead><tr><th></th><th class="num">USB cable</th><th class="num">Wi-Fi</th></tr></thead>
+  <tbody>
+    <tr><td>Round trip, typical</td><td class="num">33.7 ms</td><td class="num">34.2 ms</td></tr>
+    <tr><td>Round trip, 95% within</td><td class="num">34.7 ms</td><td class="num">105 ms</td></tr>
+    <tr><td>Move sent until the picture moves</td><td class="num">219 ms</td><td class="num">213 ms</td></tr>
+  </tbody>
+</table>
+<p>Wi-Fi was as quick as the cable for a typical move, with occasional slow packets from the network itself. Since the camera's own delay dominates, the face tracking felt the same either way.</p>
+
+<h2>What I learned</h2>
+<ul>
+  <li><strong>Measure before tuning.</strong> One recorded step response explained why my first guess would have failed, before it could break anything.</li>
+  <li><strong>Latency is part of the design.</strong> Most of it came from the camera, not the code or the link, so the controller had to be built around it.</li>
+  <li><strong>Print, test, adjust.</strong> Every version of the mount fixed something I couldn't have known without holding the previous one.</li>
+</ul>
+<p>Next: an <a href="{root}projects/openflexure-microscope/">OpenFlexure microscope</a>, built from printed parts and the same model of webcam.</p>

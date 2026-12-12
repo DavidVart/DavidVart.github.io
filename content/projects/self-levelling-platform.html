@@ -1,0 +1,78 @@
+<!--
+title: A stick that stays upright
+short: Self-levelling platform
+date: 2026-12-08
+number: 01
+period: 2–8 Dec 2026
+summary: My first sensor, first control loop and first printed part. An ESP32 reads a motion sensor and turns a servo so an arm keeps pointing up, however I tilt it.
+cover: img/platform/cover.jpg
+stats: 3 | stages, sensor to PID; 17 | restarts in one evening; 2 | prints to fit the arm; 1% | overshoot, once tuned
+tags: ESP32, IMU, PID control, build123d, 3D printing
+parts: ESP32, MPU-6500 motion sensor, MF90 servo, one printed arm
+strip: img/platform/servo-arm-top.png, img/platform/bench.jpg, img/platform/arm-upright.jpg, img/platform/arm-tilted.jpg
+start: 2026-12-02
+feature: img/platform/cover.jpg
+-->
+<figure class="wide">
+  <img src="{root}img/platform/cover.jpg" alt="A 3D-printed black arm with a small blue sensor board on it, attached to a servo and wired to a breadboard, with a screwdriver and spare printed parts nearby">
+  <figcaption>Where it started: a servo, a printed arm with a motion sensor on it, and an ESP32 on a breadboard.</figcaption>
+</figure>
+
+<h2>Where it all started</h2>
+<p>My ESP32 kit arrived on 30 November. Before working through its lessons I wanted a project of my own, and the kit had a motion sensor and a servo in it. A drone's flight controller stays level by measuring its tilt and correcting it many times a second. I set out to do the same on one axis: a stick on a servo that stays upright while I turn the servo in my hand.</p>
+<p>I built it in three stages: read the tilt, cancel it, then close the loop.</p>
+
+<h2>Reading the tilt</h2>
+<p>The sensor, an MPU-6500, has an accelerometer and a gyroscope. Neither is enough on its own. The accelerometer knows which way is down but is noisy, and every vibration shows up in it. The gyroscope is smooth but drifts, so small errors add up over time. A complementary filter combines them: trust the gyroscope from moment to moment, and let the accelerometer slowly pull the angle back to the truth.</p>
+
+<h2>Cancelling it, and everything that went wrong</h2>
+<p>Stage two turned the servo by minus the measured tilt: a handheld gimbal with no feedback. Getting it to hold took three lessons:</p>
+<ul>
+  <li><strong>The sensor vanished after an upload.</strong> The likely cause: the upload reset the board while it was reading the sensor, and the sensor was left holding the data line low. Now every sketch pulses the clock line nine times at startup, which makes the sensor let go.</li>
+  <li><strong>Quick turns were too fast for the gyroscope.</strong> Its default range tops out at 250° per second, slower than a flick of the wrist, so quick turns lagged and then sprang back. I raised it to 1000° per second.</li>
+  <li><strong>The board kept restarting: 17 times in one evening, 6 of them from low voltage.</strong> The servo was drawing its power from the same USB supply as the board, and every time it strained, the voltage dipped. Giving the servo its own supply stopped the restarts. Every project since has kept motor power separate from logic power.</li>
+</ul>
+
+<h2>Closing the loop</h2>
+<p>For stage three I moved the sensor onto the stick itself, so the board measures the stick instead of trusting the servo to have moved. A PID controller turns that error into servo commands.</p>
+<p>It didn't go smoothly. The sensor was taped on loosely and wobbled the whole time. The integral term wound up and flung the stick past its target whenever I let go of it. Then the servo started buzzing without moving: its plastic gears had stripped, probably from my hard pushes and from stalling against its end stop. I replaced it with a metal-gear MF90 and added stall protection to the code: if the servo sits at its limit for two seconds while the stick barely moves, the correction switches itself off.</p>
+
+<h2>My first printed part</h2>
+<p>Tape wasn't going to hold a sensor steady, so I designed an arm in Python with build123d. It fits over the servo horn and carries the sensor board on two posts, with M3 screws into nuts. The first print didn't fit. The pocket for the horn came out 0.19 mm too tight at its tips, and I had drawn its outline wrong: the real horn's arms leave the hub much narrower than I'd drawn, then taper. I measured the horn again with calipers, redrew the pocket edge by edge, and the second print fitted.</p>
+<div class="duo">
+  <figure><img src="{root}img/platform/servo-arm-top.png" alt="Render of the printed arm from above, with two posts for the sensor board" loading="lazy"><figcaption>The arm from above: two posts for the sensor board.</figcaption></figure>
+  <figure><img src="{root}img/platform/servo-arm-bottom.png" alt="Render of the printed arm from below, showing the pocket for the servo horn" loading="lazy"><figcaption>From below: the pocket that grips the servo horn.</figcaption></figure>
+</div>
+<figure>
+  <img src="{root}img/platform/stage3-setup.png" alt="Labelled drawing: the servo lies on its side at the edge of a desk, the printed arm points up from its horn, and the sensor board sits on the arm with its wires in a loose loop" loading="lazy">
+  <figcaption>The setup for tuning, drawn before building it. The servo lies on its side at the desk's edge, so the arm's short end can swing below the desk top.</figcaption>
+</figure>
+
+<h2>Tuning it with data</h2>
+<p>With the arm on, I stopped tuning by feel. A script on my Mac set a new target of 30°, recorded the angle over serial, and repeated that for each setting of the integral gain.</p>
+<p>My first guess, an integral gain of 10, overshot to 45°. More derivative gain looked like the obvious fix, so I tried that first. It cut the overshoot from 50% to 32% but set off a wobble of ±6° at about 4 Hz, because the arm only starts moving about 0.1 s after the servo is told to, so the derivative term acts on old news. That was my first real lesson about delay inside a control loop. Lowering the integral gain worked instead:</p>
+<figure class="chart">
+  <img src="{root}img/platform/tuning.svg" alt="Chart: with integral gain 10 the arm overshoots to 45 degrees; with 7 to 37; with 5 it settles at 30 almost without overshoot; with 3 it creeps up slowly" loading="lazy">
+  <figcaption>The arm's angle after the target jumps to 30°, for four integral gains. Recorded on 7 December.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Integral gain</th><th class="num">Peak</th><th>Behaviour</th></tr></thead>
+  <tbody>
+    <tr><td>10 (my first guess)</td><td class="num">45°</td><td>50% overshoot, then hunts around the target</td></tr>
+    <tr><td>7</td><td class="num">37°</td><td>24% overshoot</td></tr>
+    <tr class="good"><td>5 (kept)</td><td class="num">30°</td><td>About 1% overshoot, within 2° for good after 0.44 s</td></tr>
+    <tr><td>3</td><td class="num">31°</td><td>Slow: first within 2° only after 1.1 s</td></tr>
+  </tbody>
+</table>
+
+<div class="duo">
+  <figure><img src="{root}img/platform/arm-upright.jpg" alt="Holding the servo in my hand, the printed arm with the sensor points straight up" loading="lazy"><figcaption>Held level: the arm points straight up.</figcaption></figure>
+  <figure><img src="{root}img/platform/arm-tilted.jpg" alt="The servo turned in my hand, the arm still pointing up" loading="lazy"><figcaption>Servo turned in my hand: the arm still points up.</figcaption></figure>
+</div>
+
+<h2>What it taught me</h2>
+<ul>
+  <li><strong>Motors and logic need separate power.</strong> Seventeen restarts in one evening made that impossible to forget.</li>
+  <li><strong>Measure, then tune.</strong> One recorded step response per setting beat an evening of guessing.</li>
+  <li><strong>Delay matters.</strong> A tenth of a second of servo delay was enough to make the derivative term fight me. The <a href="{root}projects/pan-tilt-camera/">next project</a> had twice that delay, and it shaped the whole controller.</li>
+</ul>

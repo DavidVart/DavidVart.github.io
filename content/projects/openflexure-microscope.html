@@ -1,0 +1,89 @@
+<!--
+title: A microscope that moves by bending plastic
+short: OpenFlexure microscope
+date: 2026-12-12
+number: 03
+period: Since 11 Dec 2026
+status: building
+summary: An open-source lab microscope whose stage moves by bending printed plastic, with a webcam for a camera. I'm printing it now, and this page grows as it comes together.
+cover: video/microscope-body-timelapse.jpg
+video: video/microscope-body-timelapse.mp4
+poster: video/microscope-body-timelapse.jpg
+badge: Timelapse · 770×
+stats: 221 min | to print the body; 375 | layers in it; 262 g | of PLA in 4 plates; 14 | ties to cut next
+tags: OpenFlexure, open hardware, 3D printing, optics, Python
+parts: Printed parts in black PLA, Logitech C270 webcam, white LED, M3 screws and nuts, rubber bands
+strip: video/microscope-body-timelapse.jpg, img/microscope/body-front.jpg, img/microscope/body-top.jpg, img/microscope/plate-2-parts.jpg
+start: 2026-12-11
+feature: video/microscope-body-timelapse.mp4
+-->
+<figure class="media wide">
+  <video data-autoplay muted loop playsinline controls preload="metadata" poster="{root}video/microscope-body-timelapse.jpg" aria-label="Timelapse of the printer building the microscope's main body, layer by layer"><source src="{root}video/microscope-body-timelapse.mp4" type="video/mp4"></video>
+  <span class="badge mono">Timelapse · 770×</span>
+  <figcaption>The main body printing overnight, 11 to 12 December: 375 layers and 3 h 41 min, filmed by the printer's own camera and squeezed into 17 seconds.</figcaption>
+</figure>
+
+<h2>What it is</h2>
+<p>The OpenFlexure microscope is an open-source lab microscope that you print yourself. Its stage doesn't slide on rails or roll on bearings. It hangs from thin plastic hinges, called flexures, and moves when they bend.</p>
+<p>The design and the instructions come from the OpenFlexure project, and I'm following their newest version, 7.0.0-beta6, which is still in beta. My part is the choices, the printing and the build, and later the software.</p>
+<p>I'm building the manual version, with thumbwheels instead of motors. The camera is a Logitech C270 webcam, taken apart, with its lens turned around so that it magnifies. Each picture will cover about 1.0 by 0.56 mm, so a single onion cell should fill a good part of it.</p>
+
+<h2>Why this one</h2>
+<p>Brain-computer interfaces are where biology meets electronics, and I want to be able to build the hardware side, not only write the software. A microscope is the basic instrument of a biology lab, and this one asks for things my first two projects didn't: printed parts that have to work rather than just fit, and some optics.</p>
+<p>The <a href="{root}projects/self-levelling-platform/">platform</a> was about control and the <a href="{root}projects/pan-tilt-camera/">pan-tilt camera</a> about delay. This one is about precision.</p>
+
+<h2>Decisions before printing</h2>
+<table>
+  <thead><tr><th>Choice</th><th>What I picked, and why</th></tr></thead>
+  <tbody>
+    <tr><td>Motors or thumbwheels</td><td>Thumbwheels for now. The motorised version of the body has mounts for small stepper motors and the manual one doesn't, so adding motors later probably means printing the body again. At 3 h 41 min and 92 g, that's a price I can pay.</td></tr>
+    <tr><td>Camera</td><td>The C270 from my pan-tilt camera. Taking it apart can't be undone, so the pan-tilt loses its eye until a second one arrives.</td></tr>
+    <tr><td>Light</td><td>The white 5 mm LED from my electronics kit, on the breadboard with a resistor: 220 Ω from 5 V gives about 9 mA. The proper condenser lens can wait. The plastic one takes 2 to 4 weeks from AliExpress, which is too slow, so I'm looking at a glass one instead.</td></tr>
+    <tr><td>Screws, nuts and bands</td><td>OpenFlexure's own kit, the Bag of Bits, instead of tracking down every size myself.</td></tr>
+  </tbody>
+</table>
+
+<h2>Four plates, laid out by a script</h2>
+<p>The parts come as 17 files. Instead of dragging them around in the slicer, I placed them with a short Python script. It lays out each plate, checks that no two parts are closer than 12 mm, and writes one file per plate. The slicer's command line then turned each plate into a print without opening the app.</p>
+<p>The settings are OpenFlexure's: 0.2 mm layers, a brim on parts that don't come with their own, and no supports anywhere, because supports would damage the mechanism. One setting I'd never have touched on my own is the slice gap closing radius. The main body has a built-in brim, printed a hair's width away from it so that it breaks off cleanly. At the slicer's default, that gap gets closed and the brim fuses to the body, and two parts of the lens grippers fuse together too. At 0.001 mm they stay apart.</p>
+<table>
+  <thead><tr><th>Plate</th><th class="num">Time</th><th class="num">PLA</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr class="good"><td>0 · printer test: a leg and a nut trap</td><td class="num">27&nbsp;min</td><td class="num">5&nbsp;g</td><td>Done</td></tr>
+    <tr class="good"><td>1 · main body</td><td class="num">3&nbsp;h 41&nbsp;min</td><td class="num">92&nbsp;g</td><td>Done</td></tr>
+    <tr class="good"><td>2 · stand, thumbwheels, feet, sample clips and tools</td><td class="num">3&nbsp;h 36&nbsp;min</td><td class="num">115&nbsp;g</td><td>Done</td></tr>
+    <tr><td>3 · optics and light</td><td class="num">2&nbsp;h 9&nbsp;min</td><td class="num">49&nbsp;g</td><td>Printing</td></tr>
+    <tr><td><strong>Total</strong></td><td class="num">9&nbsp;h 53&nbsp;min</td><td class="num">262&nbsp;g</td><td></td></tr>
+  </tbody>
+</table>
+
+<h2>Testing the printer first</h2>
+<p>Before a print of almost four hours, OpenFlexure has you print two small test pieces. The first is a single leg of the stage. The bar across its top has to bridge the gap cleanly, and mine did, sagging only slightly underneath. The thin bars in the middle came out as hair-thin strands, which the instructions say is fine. The second piece is a block with a nut trap: an M3 nut has to stay in it while a screw goes in and comes out again. It did.</p>
+<p>The mistake was mine. I took the pieces off while the plate was still warm. The leg came off, but the block wouldn't move. Once the plate had cooled it came away easily, so now I let it cool.</p>
+<div class="duo">
+  <figure><img src="{root}img/microscope/printer-test.jpg" alt="Two small black test prints on the printer's plate: a tall open frame, which is the leg, and a low block with a nut in it" loading="lazy"><figcaption>The test pieces, 27 minutes and 5 g: a leg of the stage and a block with a nut trap.</figcaption></figure>
+  <figure><img src="{root}img/microscope/printer-test-done.jpg" alt="The nut-trap block with a screw in it, the leg standing up, and a thin rectangular brim lying beside them" loading="lazy"><figcaption>After the test: the nut held while the screw went in and out. The brim on the right is meant to break away from the leg, and it did.</figcaption></figure>
+</div>
+
+<h2>The main body, overnight</h2>
+<p>The main body is most of the microscope in one piece: the stage, the legs and hinges it hangs from, and the three columns the actuators go into. It took 375 layers and 3 h 41 min, starting at 23:47.</p>
+<p>At 1:30 I wanted to sleep and thought about pausing it until the morning. I didn't. In a pause of 8 to 10 hours the plate could cool, and PLA lets go of a cold plate, which is exactly how you get parts off it. Even if it stayed stuck, restarting leaves a weak layer at that height, and in a part made of hinges that bend every time you focus, that's the worst place for one. It finished at about 3:30 while I slept.</p>
+<p>It came out complete: clean bridges, round holes, sharp lettering and no layer shifts. The flaw is stringing, fine hairs and a few long strands across the gaps. Every layer of this part is made of many separate islands, and the nozzle can leave a thread each time it travels between them. They'll come off in the clean-up.</p>
+<div class="duo">
+  <figure><img src="{root}img/microscope/body-logo-side.jpg" alt="The black printed microscope body from the side, with the words openflexure microscope raised on its base" loading="lazy"><figcaption>The body from the side, with the OpenFlexure name on its base and the X actuator column on the right.</figcaption></figure>
+  <figure><img src="{root}img/microscope/body-front.jpg" alt="The microscope body from the front, with a Z on the central column" loading="lazy"><figcaption>From the front: the Z column in the middle, with the X and Y columns either side.</figcaption></figure>
+</div>
+<div class="duo">
+  <figure><img src="{root}img/microscope/body-strings.jpg" alt="Close view of the body's legs, with fine plastic hairs on them and a long thin strand across the middle" loading="lazy"><figcaption>The stringing: fluffy hairs on the legs and a long strand across the middle.</figcaption></figure>
+  <figure><img src="{root}img/microscope/body-top.jpg" alt="The body from above: an octagonal stage with a round opening and four small holes" loading="lazy"><figcaption>From above: the stage, with the four holes for its sample clips.</figcaption></figure>
+</div>
+
+<h2>What's next</h2>
+<ul>
+  <li><strong>Clean-up.</strong> Out come 14 small ties, with flush cutters: 6 inside the actuator columns, 4 on the rear legs, and the top two "ladder ties" in each rear leg. The ladder ties are bridges that steady the legs while they print. Most can stay, because they form little parallelograms that move with the leg. In the manual version the rear legs are bowed to make room for the camera, so their top ties don't, and they'd strain the structure. Then 6 nuts go into their traps.</li>
+  <li><strong>The camera.</strong> Take the C270 apart, fit its lens backwards in a black printed spacer, and check that the Mac still sees it.</li>
+  <li><strong>The mechanism.</strong> Build the three actuators that the thumbwheels turn. The kit has two spare rubber bands for a reason: hooking them in is the fiddliest step.</li>
+  <li><strong>Light and a first image.</strong> The LED above the sample, then onion cells.</li>
+  <li><strong>My own viewer.</strong> OpenFlexure's software doesn't work with USB webcams, so I'll write one in Python: a focus meter, a scale bar worked out in micrometres per pixel, and stitching overlapping pictures into one large image.</li>
+</ul>
+<p>Later I'd like to motorise the focus with the ESP32 and a small stepper motor. I'll add to this page as the build goes.</p>
