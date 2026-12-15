@@ -1,19 +1,19 @@
 <!--
 title: A microscope that moves by bending plastic
 short: OpenFlexure microscope
-date: 2026-12-12
+date: 2026-12-15
 number: 03
 period: Since 11 Dec 2026
 status: building
-summary: An open-source lab microscope whose stage moves by bending printed plastic, with a webcam for a camera. I'm printing it now, and this page grows as it comes together.
+summary: An open-source lab microscope whose stage moves by bending printed plastic, with a webcam for a camera. Every part is printed, the camera has taken its first picture, and this page grows as it comes together.
 cover: video/microscope-body-timelapse.jpg
 video: video/microscope-body-timelapse.mp4
 poster: video/microscope-body-timelapse.jpg
 badge: Timelapse · 770×
-stats: 221 min | to print the body; 375 | layers in it; 262 g | of PLA in 4 plates; 14 | ties to cut next
+stats: 221 min | to print the body; 262 g | of PLA in 4 plates; 0.80 µm | per camera pixel; 14 | ties to cut next
 tags: OpenFlexure, open hardware, 3D printing, optics, Python
 parts: Printed parts in black PLA, Logitech C270 webcam, white LED, M3 screws and nuts, rubber bands
-strip: video/microscope-body-timelapse.jpg, img/microscope/body-front.jpg, img/microscope/body-top.jpg, img/microscope/plate-2-parts.jpg
+strip: video/microscope-body-timelapse.jpg, img/microscope/body-front.jpg, img/microscope/first-light.jpg, img/microscope/optics-module.jpg
 start: 2026-12-11
 feature: video/microscope-body-timelapse.mp4
 -->
@@ -79,12 +79,24 @@ feature: video/microscope-body-timelapse.mp4
   <figure><img src="{root}img/microscope/body-top.jpg" alt="The body from above: an octagonal stage with a round opening and four small holes" loading="lazy"><figcaption>From above: the stage, with the four holes for its sample clips.</figcaption></figure>
 </div>
 
+<h2>The camera, turned into a microscope</h2>
+<p>The camera is the webcam from my pan-tilt project, taken apart. The front clips off, three screws hold an inner cover and two more hold the board. The microphone had to go too, twisted off with pliers, and the case had to be cut open to free the cable, which runs through a hole in it. Four of those five screws came back later to hold the new parts together.</p>
+<p>The lens sits in a small black holder that is screwed and taped over the image sensor. Mine wouldn't let go, and I made it harder: I unscrewed the lens first, which left the bare sensor open to dust at the bottom of the holder's hole while I worked the holder free.</p>
+<p>What makes a webcam magnify is turning its lens around. It goes backwards into a black printed tube, about 2 cm from the sensor, held by the tube's three flat inner sides. They have to spread to let the lens's ridged edge in, and on my print the lens only went in at an angle, however hard I pushed. Warming the tube with the hair dryer and pushing it straight down did it. The board then lies face down on the spacer, with its cable folded into a hollow underneath, and a printed platform closes the sandwich.</p>
+<figure><img src="{root}img/microscope/optics-module.jpg" alt="The finished optics module held on a desk: a black printed tube with the lens on top, the green edge of the camera board under a flat black spacer, and a black block underneath" loading="lazy"><figcaption>The finished optics module: the lens tube on top, the camera board under the spacer, and the platform underneath, which attaches to the microscope's focus mechanism.</figcaption></figure>
+
+<h2>First light</h2>
+<p>To test it I wrote a small viewer in Python with OpenCV. It shows the camera's picture with a focus number, the variance of the Laplacian over the middle of the frame, which rises as edges get sharper. The microscope body isn't built yet, so the target was my phone's screen, held a few millimetres above the lens.</p>
+<figure><img src="{root}img/microscope/first-light.jpg" alt="A diagonal grid of tiny coloured lights on black: blue squares, green ovals and red dots" loading="lazy"><figcaption>First light, 15 December: my phone's screen. Each blue square, green oval and red dot is a single subpixel, and the whole picture is about 1 mm across.</figcaption></figure>
+<p>The screen doubles as a ruler. It has 460 pixels per inch, so its green subpixels are 55 µm apart, and in the picture they are 68.8 camera pixels apart. That makes 0.80 µm per camera pixel and a field of view of 1.03 by 0.58 mm, which matches OpenFlexure's figure for this camera.</p>
+<p>Holding it there was the hard part. The picture is sharp over only a few hundredths of a millimetre, much less than my hand moves with my pulse, so it kept flicking in and out of focus. That is what the microscope's focus mechanism is for.</p>
+
 <h2>What's next</h2>
+<figure><img src="{root}img/microscope/all-parts.jpg" alt="Black printed parts laid out on a white desk: the microscope body, a large hexagonal stand, three flower-shaped thumbwheels, three oval feet, two hook-shaped sample clips and smaller pieces" loading="lazy"><figcaption>The rest of the microscope, laid out for the build: the body and the stand on the left, three thumbwheels, three feet and two sample clips in the middle, and the parts for the light, the camera's back cover and a few printed tools.</figcaption></figure>
 <ul>
-  <li><strong>Clean-up.</strong> Out come 14 small ties, with flush cutters: 6 inside the actuator columns, 4 on the rear legs, and the top two "ladder ties" in each rear leg. The ladder ties are bridges that steady the legs while they print. Most can stay, because they form little parallelograms that move with the leg. In the manual version the rear legs are bowed to make room for the camera, so their top ties don't, and they'd strain the structure. Then 6 nuts go into their traps.</li>
-  <li><strong>The camera.</strong> Take the C270 apart, fit its lens backwards in a black printed spacer, and check that the Mac still sees it.</li>
-  <li><strong>The mechanism.</strong> Build the three actuators that the thumbwheels turn. The kit has two spare rubber bands for a reason: hooking them in is the fiddliest step.</li>
-  <li><strong>Light and a first image.</strong> The LED above the sample, then onion cells.</li>
-  <li><strong>My own viewer.</strong> OpenFlexure's software doesn't work with USB webcams, so I'll write one in Python: a focus meter, a scale bar worked out in micrometres per pixel, and stitching overlapping pictures into one large image.</li>
+  <li><strong>Clean-up.</strong> Out come 14 small ties, with cutters: 6 inside the actuator columns, 4 on the rear legs, and the top two "ladder ties" in each rear leg. The ladder ties are bridges that steady the legs while they print. Most can stay, because they form little parallelograms that move with the leg. In the manual version the rear legs are bowed to make room for the camera, so their top ties don't, and they'd strain the structure. Then 6 nuts go into their traps.</li>
+  <li><strong>The mechanism.</strong> Build the three actuators that the thumbwheels turn, once I have the screws and rubber bands. The kit has two spare bands for a reason: hooking them in is the fiddliest step.</li>
+  <li><strong>Light and a first real image.</strong> The LED above the sample, then onion cells.</li>
+  <li><strong>My own viewer.</strong> OpenFlexure's software doesn't work with USB webcams, so I'm writing one in Python. Its first piece works: the focus meter above. Next come a scale bar, now that I know it's 0.80 µm per pixel, and stitching overlapping pictures into one large image.</li>
 </ul>
 <p>Later I'd like to motorise the focus with the ESP32 and a small stepper motor. I'll add to this page as the build goes.</p>
